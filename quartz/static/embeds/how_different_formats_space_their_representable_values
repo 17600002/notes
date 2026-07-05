@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html>
+<head>
+<style>
+  body{font-family:system-ui,sans-serif;background:#0f1117;color:#e6e6e6;padding:20px;}
+  h2{color:#7cc4ff;} h3{color:#9fd0ff;margin-top:24px;}
+  canvas{background:#161b26;border-radius:8px;margin-top:8px;display:block;}
+  p{color:#bbb;line-height:1.5;}
+  .legend{font-size:13px;color:#aaa;margin-top:4px;}
+</style>
+</head>
+<body>
+<h2>How different formats "space" their representable values</h2>
+
+<h3>1. Integers: uniform spacing (gap = 1 everywhere)</h3>
+<canvas id="ints" width="900" height="70"></canvas>
+<p class="legend">Dots are exactly 1 apart, forever. Same precision near 0 and near 1000.</p>
+
+<h3>2. Floats: spacing DOUBLES each power of 2 (here a toy "float" with 2 mantissa bits)</h3>
+<canvas id="floats" width="900" height="90"></canvas>
+<p class="legend">Within [1,2): 4 dots. Within [2,4): 4 dots but spread over twice the width → gaps twice as big. Precision shrinks as magnitude grows.</p>
+
+<h3>3. Subnormals: fill the gap near 0 with UNIFORM spacing (gap = smallest float)</h3>
+<canvas id="subs" width="900" height="90"></canvas>
+<p class="legend">From the smallest normal down to 0, dots are evenly spaced (like a tiny ruler). This is "gradual underflow."</p>
+
+<script>
+function dot(ctx,x,y,r,color){ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fillStyle=color;ctx.fill();}
+function axis(ctx,w,y){ctx.strokeStyle="#3a4150";ctx.beginPath();ctx.moveTo(20,y);ctx.lineTo(w-20,y);ctx.stroke();}
+function label(ctx,x,y,t,c){ctx.fillStyle=c||"#888";ctx.font="12px system-ui";ctx.textAlign="center";ctx.fillText(t,x,y);}
+
+// 1. Integers
+(function(){
+  const c=document.getElementById('ints'),ctx=c.getContext('2d');
+  axis(ctx,c.width,40);
+  for(let i=0;i<=14;i++){const x=30+i*60;dot(ctx,x,40,5,"#8aff9b");label(ctx,x,62,i);}
+})();
+
+// 2. Toy float: significand in {1.00,1.01,1.10,1.11} times 2^e
+(function(){
+  const c=document.getElementById('floats'),ctx=c.getContext('2d');
+  axis(ctx,c.width,45);
+  // map value range [1,8] onto x [30, 870]
+  const minV=1,maxV=8, x0=30,x1=870;
+  function X(v){return x0 + (v-minV)/(maxV-minV)*(x1-x0);}
+  const sig=[1.00,1.25,1.50,1.75];
+  const colors={1:"#ffd479",2:"#ff8a8a",4:"#d0b0ff"};
+  [1,2,4].forEach(e=>{
+    sig.forEach(s=>{const v=s*e;dot(ctx,X(v),45,5,colors[e]);});
+  });
+  [1,2,4,8].forEach(v=>label(ctx,X(v),68,v,"#ccc"));
+  label(ctx,X(1.5),22,"gap=0.25","#ffd479");
+  label(ctx,X(3),22,"gap=0.5","#ff8a8a");
+  label(ctx,X(6),22,"gap=1.0","#d0b0ff");
+})();
+
+// 3. Subnormals: uniform tiny ruler from 0 to smallest normal
+(function(){
+  const c=document.getElementById('subs'),ctx=c.getContext('2d');
+  axis(ctx,c.width,45);
+  const x0=30,x1=820;
+  // 8 subnormal steps (toy), evenly spaced 0 .. smallestNormal
+  const N=8;
+  for(let i=0;i<=N;i++){
+    const x=x0+i/N*(x1-x0);
+    const col = i===0 ? "#7cf" : "#9fd0ff";
+    dot(ctx,x,45,5,col);
+  }
+  // smallest normal continues with same gap (one more dot, then bigger gaps would start)
+  dot(ctx,x0+(N+1)/N*(x1-x0),45,5,"#8aff9b");
+  label(ctx,x0,68,"0","#7cf");
+  label(ctx,x1,72,"smallest","#9fd0ff");
+  label(ctx,x1,84,"subnormal→normal","#9fd0ff");
+  label(ctx,x0+(N+1)/N*(x1-x0),68,"smallest normal","#8aff9b");
+  label(ctx,(x0+x1)/2,22,"uniform gaps (each = 2^-149)","#9fd0ff");
+})();
+</script>
+</body>
+</html>

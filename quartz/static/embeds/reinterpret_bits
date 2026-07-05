@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html>
+<head>
+<style>
+  body{font-family:system-ui,sans-serif;background:#0f1117;color:#e6e6e6;padding:20px;}
+  h2{color:#7cc4ff;}
+  .row{margin:14px 0;}
+  label{display:inline-block;width:130px;color:#9fd0ff;}
+  input{background:#1c222e;border:1px solid #2a2f3a;color:#e6e6e6;padding:6px;border-radius:5px;font-family:ui-monospace,monospace;}
+  .bits{font-family:ui-monospace,monospace;font-size:20px;letter-spacing:2px;margin:16px 0;}
+  .sign{color:#ff8a8a;} .exp{color:#8aff9b;} .man{color:#d0b0ff;}
+  .out{background:#1c222e;padding:14px;border-radius:8px;margin-top:10px;line-height:2;}
+  .k{color:#9fd0ff;display:inline-block;width:200px;}
+  .v{font-family:ui-monospace,monospace;color:#ffd479;}
+  button{background:#234;color:#9fd0ff;border:1px solid #345;padding:6px 12px;border-radius:6px;cursor:pointer;margin-right:6px;}
+</style>
+</head>
+<body>
+<h2>float32 Bit Explorer — same bits, three views</h2>
+<div class="row">
+  <label>Enter a float:</label>
+  <input id="inp" value="-100" />
+  <button onclick="go()">Show bits</button>
+</div>
+<div>Try: <button onclick="set('-100')">-100</button><button onclick="set('2')">2</button>
+<button onclick="set('0')">0</button><button onclick="set('-0')">-0</button>
+<button onclick="set('0.5')">0.5</button></div>
+
+<div class="bits" id="bits"></div>
+<div class="out" id="out"></div>
+
+<script>
+function set(v){ document.getElementById('inp').value = v; go(); }
+function f32u(x){const b=new ArrayBuffer(4);new Float32Array(b)[0]=x;return new Uint32Array(b)[0]>>>0;}
+function monoKey(u){ return (u & 0x80000000) ? (~u>>>0) : ((u|0x80000000)>>>0); }
+
+function go(){
+  const x = parseFloat(document.getElementById('inp').value);
+  const u = f32u(x);
+  let bin = u.toString(2).padStart(32,'0');
+  const s = bin[0], e = bin.slice(1,9), m = bin.slice(9);
+  document.getElementById('bits').innerHTML =
+    `<span class="sign">${s}</span> <span class="exp">${e}</span> <span class="man">${m}</span>`;
+  const expBits = parseInt(e,2);
+  // Object.is distinguishes -0 from +0 for display
+  const disp = Object.is(x, -0) ? '-0' : String(x);
+  document.getElementById('out').innerHTML =
+    `<div><span class="k">Float value:</span><span class="v">${disp}</span></div>`+
+    `<div><span class="k">Sign bit:</span><span class="v">${s} (${s==='0'?'+':'−'})</span></div>`+
+    `<div><span class="k">Exponent (raw):</span><span class="v">${expBits}  (unbiased: ${expBits-127})</span></div>`+
+    `<div><span class="k">Raw bits as uint32:</span><span class="v">${u}</span></div>`+
+    `<div><span class="k">Raw bits as hex:</span><span class="v">0x${u.toString(16).toUpperCase().padStart(8,'0')}</span></div>`+
+    `<div><span class="k">Monotonic key (uint):</span><span class="v">${monoKey(u)}</span></div>`;
+}
+go();
+</script>
+</body>
+</html>

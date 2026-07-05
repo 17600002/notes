@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html>
+<head>
+<style>
+  body{font-family:system-ui,sans-serif;background:#0f1117;color:#e6e6e6;padding:20px;}
+  h2{color:#7cc4ff;} h3{color:#9fd0ff;}
+  canvas{background:#161b26;border-radius:8px;margin:8px;}
+  .wrap{display:flex;flex-wrap:wrap;gap:10px;}
+  p{color:#bbb;line-height:1.5;max-width:840px;}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <div><h3>CDF: value → probability</h3><canvas id="cdf" width="400" height="320"></canvas></div>
+  <div><h3>Quantile: probability → value</h3><canvas id="q" width="400" height="320"></canvas></div>
+</div>
+<div>p = <input id="s" type="range" min="1" max="99" value="90" style="width:400px"> <span id="pv" style="color:#ffd479"></span></div>
+
+<script>
+function erf(x){const t=1/(1+0.3275911*Math.abs(x));
+  const y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-x*x);
+  return x>=0?y:-y;}
+function Phi(z){return 0.5*(1+erf(z/Math.SQRT2));}   // normal CDF
+// invert Phi numerically (bisection)
+function Qnorm(p){let lo=-4,hi=4;for(let k=0;k<60;k++){const m=(lo+hi)/2;if(Phi(m)<p)lo=m;else hi=m;}return (lo+hi)/2;}
+
+function drawCDF(pval){
+  const c=document.getElementById('cdf'),ctx=c.getContext('2d');ctx.clearRect(0,0,400,320);
+  const x0=40,x1=380,y0=280,y1=30;
+  const X=z=>x0+(z+4)/8*(x1-x0), Y=p=>y0-(p)*(y0-y1);
+  ctx.strokeStyle="#3a4150";ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1,y0);ctx.moveTo(x0,y0);ctx.lineTo(x0,y1);ctx.stroke();
+  ctx.strokeStyle="#7cc4ff";ctx.lineWidth=2;ctx.beginPath();
+  for(let px=x0;px<=x1;px++){const z=(px-x0)/(x1-x0)*8-4;const y=Y(Phi(z));if(px===x0)ctx.moveTo(px,y);else ctx.lineTo(px,y);}
+  ctx.stroke();
+  const z=Qnorm(pval);
+  ctx.strokeStyle="#ffd479";ctx.setLineDash([4,4]);
+  ctx.beginPath();ctx.moveTo(X(z),y0);ctx.lineTo(X(z),Y(pval));ctx.lineTo(x0,Y(pval));ctx.stroke();ctx.setLineDash([]);
+  ctx.fillStyle="#ff8a8a";ctx.beginPath();ctx.arc(X(z),Y(pval),4,0,7);ctx.fill();
+  ctx.fillStyle="#aaa";ctx.font="12px system-ui";ctx.fillText("value x",x1-40,y0+18);ctx.fillText("p",x0-24,y1+8);
+}
+function drawQ(pval){
+  const c=document.getElementById('q'),ctx=c.getContext('2d');ctx.clearRect(0,0,400,320);
+  const x0=40,x1=380,y0=280,y1=30;
+  const X=p=>x0+p*(x1-x0), Y=z=>y0-((z+4)/8)*(y0-y1);
+  ctx.strokeStyle="#3a4150";ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1,y0);ctx.moveTo(x0,y0);ctx.lineTo(x0,y1);ctx.stroke();
+  ctx.strokeStyle="#8aff9b";ctx.lineWidth=2;ctx.beginPath();
+  for(let i=1;i<=999;i++){const p=i/1000;const px=X(p),py=Y(Qnorm(p));if(i===1)ctx.moveTo(px,py);else ctx.lineTo(px,py);}
+  ctx.stroke();
+  const z=Qnorm(pval);
+  ctx.strokeStyle="#ffd479";ctx.setLineDash([4,4]);
+  ctx.beginPath();ctx.moveTo(X(pval),y0);ctx.lineTo(X(pval),Y(z));ctx.lineTo(x0,Y(z));ctx.stroke();ctx.setLineDash([]);
+  ctx.fillStyle="#ff8a8a";ctx.beginPath();ctx.arc(X(pval),Y(z),4,0,7);ctx.fill();
+  ctx.fillStyle="#aaa";ctx.font="12px system-ui";ctx.fillText("p",x1-20,y0+18);ctx.fillText("value x",x0+4,y1+2);
+}
+const s=document.getElementById('s');
+function upd(){const p=s.value/100;document.getElementById('pv').textContent=`${(p*100).toFixed(0)}%  →  value ≈ ${Qnorm(p).toFixed(3)}`;drawCDF(p);drawQ(p);}
+s.oninput=upd;upd();
+</script>
+</body>
+</html>

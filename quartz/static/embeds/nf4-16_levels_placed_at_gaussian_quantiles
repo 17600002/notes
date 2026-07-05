@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html>
+<head>
+<style>
+  body{font-family:system-ui,sans-serif;background:#0f1117;color:#e6e6e6;padding:20px;}
+  h2{color:#7cc4ff;}
+  canvas{background:#161b26;border-radius:8px;margin-top:8px;}
+  p{color:#bbb;line-height:1.5;max-width:820px;}
+  .legend{font-size:13px;color:#aaa;}
+</style>
+</head>
+<body>
+<h2>NF4: 16 levels placed at Gaussian quantiles</h2>
+<p>The bell curve shows where neural net weights tend to fall. The vertical red lines are
+the 16 NF4 levels. Notice: <b>densely packed near 0</b> (where most weights live → fine precision)
+and <b>spread out in the tails</b> (rare large weights → coarse precision). The spacing follows
+the probability density. This is "Gaussian spacing."</p>
+<canvas id="nf4" width="860" height="320"></canvas>
+<p class="legend">Compare: integers would place these 16 lines evenly; floats would cluster them near 0 by powers of 2; NF4 clusters them to match the bell.</p>
+
+<script>
+const c=document.getElementById('nf4'), ctx=c.getContext('2d');
+const W=c.width,H=c.height, padL=40,padR=40, base=H-50;
+const x0=padL, x1=W-padR;
+function X(z){return x0 + (z+3)/6*(x1-x0);}   // map z in [-3,3]
+function gauss(z){return Math.exp(-z*z/2)/Math.sqrt(2*Math.PI);}
+
+// draw bell curve
+ctx.strokeStyle="#7cc4ff"; ctx.lineWidth=2; ctx.beginPath();
+for(let px=x0;px<=x1;px++){
+  const z=(px-x0)/(x1-x0)*6-3;
+  const y=base - gauss(z)*620;
+  if(px===x0)ctx.moveTo(px,y); else ctx.lineTo(px,y);
+}
+ctx.stroke();
+
+// fill under curve faintly
+ctx.lineTo(x1,base); ctx.lineTo(x0,base); ctx.closePath();
+ctx.fillStyle="rgba(124,196,255,0.12)"; ctx.fill();
+
+// baseline
+ctx.strokeStyle="#3a4150"; ctx.beginPath();
+ctx.moveTo(x0,base); ctx.lineTo(x1,base); ctx.stroke();
+
+// approximate NF4 levels (the real NF4 set, normalized to [-1,1], shown scaled to z by *~2.5)
+const nf4 = [-1.0,-0.6962,-0.5251,-0.3949,-0.2844,-0.1848,-0.0911,0.0,
+             0.0796,0.1609,0.2461,0.3379,0.4407,0.5626,0.7230,1.0];
+const scale=2.6; // stretch [-1,1] onto z-axis for display
+nf4.forEach(v=>{
+  const z=v*scale;
+  const px=X(z);
+  ctx.strokeStyle="#ff8a8a"; ctx.lineWidth=1.5;
+  ctx.beginPath(); ctx.moveTo(px,base); ctx.lineTo(px,base-gauss(z)*620); ctx.stroke();
+  ctx.beginPath(); ctx.arc(px,base,3,0,7); ctx.fillStyle="#ff8a8a"; ctx.fill();
+});
+
+// labels
+ctx.fillStyle="#ccc"; ctx.font="13px system-ui"; ctx.textAlign="center";
+ctx.fillText("0 (weights cluster here)", X(0), base+28);
+ctx.fillText("← negative tail", X(-2.2), base+28);
+ctx.fillText("positive tail →", X(2.2), base+28);
+ctx.fillStyle="#ff8a8a";
+ctx.fillText("16 NF4 levels (red): dense in middle, sparse in tails", W/2, 30);
+</script>
+</body>
+</html>
