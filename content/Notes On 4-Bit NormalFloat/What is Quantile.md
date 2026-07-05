@@ -8,7 +8,7 @@ Ref: https://statproofbook.github.io/P/norm-cdf
 
 # Definition
 
-For a random variable $X$, the quantile function $Q_X(p)$ answers: *"What value $x$ has probability $p$ of $X$ falling below it?"* 
+**Definition.** For a random variable $X$, the quantile function $Q_X(p)$ answers: *"What value $x$ has probability $p$ of $X$ falling below it?"* 
 
 Formally, it's the **inverse of the CDF** (cumulative distribution function):
 
@@ -29,7 +29,7 @@ Bottom: Quantile $Q(p) = F^{-1}(p)$ is the SAME curve reflected. Feed it a proba
 
 Move the slider!
 
-<iframe src="/static/embeds/cdf_and_its_inverse_the_quantile_function" width="100%" height="1000" style="border:none;"></iframe>
+<iframe src="/static/embeds/cdf_and_its_inverse_the_quantile_function.html" width="100%" height="1000" style="border:none;"></iframe>
 
 ---
 

@@ -30,15 +30,14 @@ This has three parts:
 - A **mantissa** (also called *significand*): `6.022`
 - An **exponent**: `23`
 
-Distinguish: **"Significand" vs "Mantissa"**
-
-Strictly:
-
-- *Significand* is the whole $1.\text{mantissa}$ (or $0.\text{mantissa}$)
-- *Mantissa* is just the fractional bits.
-
-But both terms are used rather loosely.
-
+> Distinguish: **"Significand" vs "Mantissa"**
+> Strictly
+> 
+> - *Significand* is the whole $1.\text{mantissa}$ (or $0.\text{mantissa}$)
+> - *Mantissa* is just the fractional bits.
+> 
+> But both terms are used loosely.
+> 
 
 ---
 
@@ -229,7 +228,7 @@ The name comes from the fact that the binary point isn't in a fixed position. It
 
 This is what lets a single 32-bit number represent values from roughly $10^{-38}$ to $10^{38}$. Note that floats give *relative* precision, not *absolute* precision. Floats with larger exponent gets less precision. This is because float space values by powers of 2. The idea of relative precision is also what make NF4 more accurate than normal INT4. 
 
-More on relative precision see: 🔗[[Spacing - Subnormals, floats, integers, NF4]]
+More on relative precision see: [[Spacing - Subnormals, floats, integers, NF4]]
 
 ## Important: Not Everything Fits
 
@@ -250,7 +249,7 @@ Since we only have 23 mantissa bits, we must round it. This is why in many progr
 
 This is the unavoidable consequence of finite storage. Floating point values are *approximations*. When calculating a number too tiny to be represented, we’d be forced to round it to `0`. This phenomenon is called “underflow”.
 
-More on underflow, see 🔗[[Four Special Value Categories# Case 1 - Subnormal Numbers]] 
+More on underflow, see [[Four Special Value Categories# Case 1 - Subnormal Numbers]] 
 
 ---
 

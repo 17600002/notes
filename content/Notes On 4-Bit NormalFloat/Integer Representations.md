@@ -84,7 +84,10 @@ Benefit: Handles arithmetic operations naturally
 
 |  | One’s Complement | Two’s Complement |
 | --- | --- | --- |
-| Representation of Zero | Two <br> positive: `0000 0000` <br> negative: `1111 1111` | One <br> Only positive zero <br>  |
+| Representation of Zero | Two 
+positive:  `0000 0000`
+negative: `1111 1111` | One
+Only positive zero |
 | Range | $-2^{n-1} -1$ to $2^{n-1} -1$ | $-2^{n-1}$ to $2^{n-1} -1$ |
 | Arithmetic | Requires end-around carry | Simpler natural carry handling |
 | Usage | Rarely used | Widely Used  |
@@ -95,7 +98,7 @@ Benefit: Handles arithmetic operations naturally
 
 See more on: https://www.cs.cornell.edu/~tomf/notes/cps104/twoscomp.html
 
-## Rule for Two’s Complement (N bits)
+## The Rule for Two’s Complement (N bits)
 
 The most significant bit has *negative weight*. For an 8‑bit number, the bits `b7 b6 b5 b4 b3 b2 b1 b0` represent:
 

@@ -20,7 +20,7 @@ The sign bit is the **most significant** bit. If we read all 32 bits as an **uns
 
 ```
 unsigned int value:  small ────────────────────────────► large
-                       [+0 ... +∞]              [−0 ... −∞]
+                     [+0 ... +∞]            [−0 ... −∞]
 float value:          0 ──────► +∞      then −0 ──────► −∞
 ```
 
@@ -173,7 +173,7 @@ Adding up the powers of 2 where there's a **`1`** gives the decimal **3,267,887,
 
 - Decimal: $\sum b_i 2^i$
 
-<iframe src="/static/embeds/reinterpret_bits" width="100%" height="500" style="border:none;"></iframe>
+<iframe src="/static/embeds/reinterpret_bits.html" width="100%" height="500" style="border:none;"></iframe>
 
 
 ---

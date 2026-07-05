@@ -212,9 +212,9 @@ This is why bit-tricks for sorting must usually special-case NaN.
 
 ```
       NaN      ───▶  -∞  ───▶ negative ───▶  -0  ───┐
- (extreme keys)                 reals                   |
+(extreme keys)                 reals                |
       NaN      ◀───  +∞  ◀─── positive ◀───  +0  ◀──┘     
- (extreme keys)                 reals     
+(extreme keys)                 reals     
 ```
 
 

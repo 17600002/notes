@@ -121,7 +121,7 @@ STORED (memory-resident)              ON-THE-FLY (per matmul, transient)
  FP32 super ───┘                                             │
                                                              ▼
                                                     ┌─────────────────┐
- LoRA A,B (16-bit, trainable) ─────────────────►    matmul + add      ───▶ output
+ LoRA A,B (16-bit, trainable) ─────────────────────►│  matmul + add   │───▶ output
                                                     └─────────────────┘
                                                              │
                                                     (dequantized ŵ discarded)

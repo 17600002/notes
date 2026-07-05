@@ -36,7 +36,7 @@ The dots get **sparser** as numbers get bigger. So floats give *relative* precis
 
 ## How Different Formats “Space” Their Representable Values
 
-<iframe src="/static/embeds/how_different_formats_space_their_representable_values" width="100%" height="700" style="border:none;"></iframe>
+<iframe src="/static/embeds/how_different_formats_space_their_representable_values.html" width="100%" height="850" style="border:none;"></iframe>
 
 ---
 
@@ -65,7 +65,7 @@ The smallest positive subnormal is $2^{-149}$, and below it is $0$. So there's s
 The underflow is "gradual" → lose precision bit by bit rather than all at once.
 
 ```mermaid
-graph 
+graph LR
     Z["0"] -->|"gap = 2⁻¹⁴⁹"| S1["2⁻¹⁴⁹<br/>smallest subnormal"]
     S1 -->|"gap = 2⁻¹⁴⁹"| S2["2×2⁻¹⁴⁹"] 
     S2 -->|"...uniform..."| SB["largest subnormal<br/>≈2⁻¹²⁶"]

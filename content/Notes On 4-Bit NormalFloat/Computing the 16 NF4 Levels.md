@@ -70,7 +70,7 @@ $$
 
 An example NF4 16 levels placed at Gaussian quantiles: 
 
-<iframe src="/static/embeds/nf4-16_levels_placed_at_gaussian_quantiles" width="100%" height="650" style="border:none;"></iframe>
+<iframe src="/static/embeds/nf4-16_levels_placed_at_gaussian_quantiles.html" width="100%" height="600" style="border:none;"></iframe>
 
 
 In the FP32 section we discussed relative precision ✨[[Floating Point Representation]] 
